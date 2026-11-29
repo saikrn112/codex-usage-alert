@@ -59,11 +59,19 @@ import AIUsageCore
 
 @main struct AIUsageApp: App {
     @StateObject private var model = Monitor()
+    // Writing to a pipe whose reader (codex app-server) has exited must fail with EPIPE, not kill the app.
+    init() { signal(SIGPIPE, SIG_IGN) }
     var body: some Scene {
         MenuBarExtra {
             Dashboard(model: model)
         } label: {
-            Text(model.menuTitle).task { await model.loop() }
+            // Keep the status item narrow so macOS doesn't hide it behind the notch on crowded menu bars.
+            HStack(spacing: 2) {
+                Image(systemName: "gauge.with.dots.needle.33percent")
+                Text(model.codex?.rateLimits?.primary.map { String(Int($0.remaining)) + "%" } ?? "")
+            }
+            .help(model.menuTitle)
+            .task { await model.loop() }
         }
         .menuBarExtraStyle(.window)
     }
@@ -117,7 +125,7 @@ struct Dashboard: View {
             Button("Quit") { NSApplication.shared.terminate(nil) }
         }.padding(16).frame(width: 320)
     }
-    @ViewBuilder func quota(_ title: String, _ window: Window?) -> some View {
+    @ViewBuilder func quota(_ title: String, _ window: AIUsageCore.Window?) -> some View {
         if let window {
             HStack { Text(title); Spacer(); Text(window.remaining.formatted(.number.precision(.fractionLength(0))) + "% left") }
             ProgressView(value: window.remaining, total: 100)

@@ -44,7 +44,9 @@ public enum Codex {
                     guard let result = object["result"] else { throw CodexError.failed }
                     return try JSONSerialization.data(withJSONObject: result)
                 }
-                guard let chunk = try output.fileHandleForReading.read(upToCount: 4096), !chunk.isEmpty else { throw CodexError.failed }
+                // availableData returns as soon as any bytes arrive; read(upToCount:) would block until 4096 bytes or EOF.
+                let chunk = output.fileHandleForReading.availableData
+                guard !chunk.isEmpty else { throw CodexError.failed }
                 buffer.append(chunk)
                 if buffer.count > 2_000_000 { throw CodexError.invalidResponse }
             }
