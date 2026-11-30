@@ -1,3 +1,7 @@
+# AIUsage for macOS
+
+The native menu-bar app monitors Codex, Claude Desktop cached plan usage, Claude Code local token totals, and live Antigravity quotas. See [native setup and source limitations](NATIVE.md).
+
 # Codex Usage Alert
 
 Experimental macOS monitor for included Codex usage. Uses the local authenticated Codex app-server, not inference requests. Sends a Pushover alert after a confirmed blocked-to-allowed transition for the same account.
